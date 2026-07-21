@@ -118,4 +118,4 @@ For more information, see [TRADEMARK.md](TRADEMARK.md).
 
 ## Author
 
-Developed with ❤️ by **Radman Habibi**
+Developed with ❤️ by **RaDmAn2222**
