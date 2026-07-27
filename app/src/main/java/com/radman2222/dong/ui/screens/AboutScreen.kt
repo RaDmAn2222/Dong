@@ -5,7 +5,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -32,6 +34,7 @@ fun AboutScreen(
     val context = LocalContext.current
 
     val themeMode by viewModel.themeMode.collectAsState()
+
     val logo = when (themeMode) {
         DongViewModel.ThemeMode.SYSTEM ->
             if (isSystemInDarkTheme())
@@ -77,7 +80,7 @@ fun AboutScreen(
 
                     }
 
-                },
+                }
 
             )
 
@@ -90,6 +93,7 @@ fun AboutScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp)
 
         ) {
@@ -205,8 +209,7 @@ fun AboutScreen(
 
                                 val intent = Intent(Intent.ACTION_SENDTO).apply {
 
-                                    data =
-                                        "mailto:radmanhabibi2222@gmail.com".toUri()
+                                    data = "mailto:radmanhabibi2222@gmail.com".toUri()
 
                                     putExtra(
                                         Intent.EXTRA_SUBJECT,
@@ -238,7 +241,7 @@ fun AboutScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(32.dp))
 
             HorizontalDivider()
 
@@ -246,13 +249,9 @@ fun AboutScreen(
 
             Text(
                 text = "© 2026 Dong • All rights reserved.",
-
                 modifier = Modifier.fillMaxWidth(),
-
                 textAlign = TextAlign.Center,
-
                 style = MaterialTheme.typography.bodySmall,
-
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
