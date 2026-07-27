@@ -19,7 +19,6 @@ import com.radman2222.dong.ui.navigation.Routes
 import com.radman2222.dong.viewmodel.DongViewModel
 import java.math.BigDecimal
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,94 +35,98 @@ fun AddExpenseScreen(
 
     val people by viewModel.people.collectAsState()
 
-    var title by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-
-    var purchaser by remember {
-        mutableStateOf<Person?>(null)
-    }
-
-    LaunchedEffect(people) {
-        if (purchaser == null && people.isNotEmpty()) {
-            purchaser = people.first()
-        }
-    }
+    val uiState by viewModel.addExpenseUiState.collectAsState()
 
     var purchaserExpanded by remember {
         mutableStateOf(false)
-    }
-
-    val selectedPeople = remember {
-        mutableStateMapOf<Person, Boolean>()
-    }
-
-    LaunchedEffect(people) {
-        selectedPeople.clear()
-        people.forEach {
-            selectedPeople[it] = false
-        }
-    }
-
-    var selectedDate by remember {
-        mutableStateOf<LocalDate?>(null)
     }
 
     var showDatePicker by remember {
         mutableStateOf(false)
     }
 
-    var note by remember {
-        mutableStateOf("")
+    var titleError by remember {
+        mutableStateOf(false)
     }
 
-    var titleError by remember { mutableStateOf(false) }
-    var amountError by remember { mutableStateOf(false) }
-    var purchaserError by remember { mutableStateOf(false) }
-    var participantsError by remember { mutableStateOf(false) }
+    var amountError by remember {
+        mutableStateOf(false)
+    }
+
+    var purchaserError by remember {
+        mutableStateOf(false)
+    }
+
+    var participantsError by remember {
+        mutableStateOf(false)
+    }
+
+    LaunchedEffect(people) {
+        viewModel.initializeExpenseParticipants(people)
+    }
 
     val datePickerState = rememberDatePickerState()
 
     if (showDatePicker) {
 
         DatePickerDialog(
+
             onDismissRequest = {
                 showDatePicker = false
             },
+
             confirmButton = {
 
                 TextButton(
+
                     onClick = {
 
                         datePickerState.selectedDateMillis?.let { millis ->
 
-                            selectedDate = Instant
+                            val date = Instant
                                 .ofEpochMilli(millis)
                                 .atZone(ZoneId.systemDefault())
                                 .toLocalDate()
 
+                            viewModel.updateExpenseDateUiState(date)
+
                         }
 
                         showDatePicker = false
+
                     }
+
                 ) {
+
                     Text("OK")
+
                 }
 
             },
+
             dismissButton = {
 
                 TextButton(
+
                     onClick = {
+
                         showDatePicker = false
+
                     }
+
                 ) {
+
                     Text("Cancel")
+
                 }
 
             }
+
         ) {
 
-            DatePicker(state = datePickerState)
+            DatePicker(
+                state = datePickerState
+            )
 
         }
 
@@ -136,23 +139,33 @@ fun AddExpenseScreen(
             TopAppBar(
 
                 title = {
+
                     Text(
                         text = "Add Expense",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+
                 },
 
                 navigationIcon = {
 
                     IconButton(
+
                         onClick = {
+
+                            viewModel.clearAddExpenseUiState()
+
                             navController.popBackStack()
+
                         }
+
                     ) {
 
                         Icon(
-                            painter = painterResource(R.drawable.ic_chevron_left),
+                            painter = painterResource(
+                                R.drawable.ic_chevron_left
+                            ),
                             contentDescription = "Back"
                         )
 
@@ -170,25 +183,35 @@ fun AddExpenseScreen(
 
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(
+                    rememberScrollState()
+                )
                 .padding(padding)
                 .padding(24.dp)
 
         ) {
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(
+                modifier = Modifier.height(8.dp)
+            )
 
             OutlinedTextField(
-                value = title,
+                value = uiState.title,
                 onValueChange = {
-                    title = it
-                    if (it.isNotBlank()) titleError = false
+                    viewModel.updateExpenseTitleUiState(it)
+                    if (it.isNotBlank()) {
+                        titleError = false
+                    }
                 },
-                label = { Text("Expense Name") },
+                label = {
+                    Text("Expense Name")
+                },
                 modifier = Modifier.fillMaxWidth(),
                 isError = titleError,
                 supportingText = {
-                    if (titleError) Text("Expense name is required.")
+                    if (titleError) {
+                        Text("Expense name is required.")
+                    }
                 },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -201,19 +224,23 @@ fun AddExpenseScreen(
             Spacer(Modifier.height(20.dp))
 
             OutlinedTextField(
-                value = amount,
+                value = uiState.amount,
                 onValueChange = {
-                    amount = it
+                    viewModel.updateExpenseAmountUiState(it)
                     amountError = false
                 },
-                label = { Text("Amount") },
+                label = {
+                    Text("Amount")
+                },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 isError = amountError,
                 supportingText = {
-                    if (amountError) Text("Enter a valid amount.")
+                    if (amountError) {
+                        Text("Enter a valid amount.")
+                    }
                 },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -233,13 +260,17 @@ fun AddExpenseScreen(
 
                 TextButton(
                     onClick = {
-                        navController.navigate(Routes.addPerson(groupID))
+                        navController.navigate(
+                            Routes.addPerson(groupID)
+                        )
                     }
                 ) {
+
                     Text(
                         text = "+ Add Person",
                         style = MaterialTheme.typography.labelLarge
                     )
+
                 }
 
             }
@@ -254,15 +285,25 @@ fun AddExpenseScreen(
             ) {
 
                 OutlinedTextField(
-                    value = purchaser?.name ?: "",
+                    value = uiState.purchaser?.name ?: "",
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Purchaser") },
+                    label = {
+                        Text("Purchaser")
+                    },
                     modifier = Modifier
                         .menuAnchor()
                         .fillMaxWidth(),
                     trailingIcon = {
-                        ExposedDropdownMenuDefaults.TrailingIcon(purchaserExpanded)
+                        ExposedDropdownMenuDefaults.TrailingIcon(
+                            expanded = purchaserExpanded
+                        )
+                    },
+                    isError = purchaserError,
+                    supportingText = {
+                        if (purchaserError) {
+                            Text("Please select a purchaser.")
+                        }
                     },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -280,15 +321,20 @@ fun AddExpenseScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer
                 ) {
 
-                    people.forEach {
+                    people.forEach { person ->
 
                         DropdownMenuItem(
                             text = {
-                                Text(it.name)
+                                Text(person.name)
                             },
                             onClick = {
-                                purchaser = it
+
+                                viewModel.updateExpensePurchaserUiState(person)
+
                                 purchaserExpanded = false
+
+                                purchaserError = false
+
                             }
                         )
 
@@ -306,6 +352,18 @@ fun AddExpenseScreen(
                 color = MaterialTheme.colorScheme.primary
             )
 
+            if (participantsError) {
+
+                Spacer(Modifier.height(4.dp))
+
+                Text(
+                    text = "Select at least one participant.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+            }
+
             Spacer(Modifier.height(8.dp))
 
             people.forEach { person ->
@@ -318,23 +376,27 @@ fun AddExpenseScreen(
                 ) {
 
                     Row(
-
                         modifier = Modifier
                             .fillMaxWidth()
                             .toggleable(
-                                value = selectedPeople[person] ?: false,
-                                onValueChange = {
-                                    selectedPeople[person] = it
+                                value = uiState.participants[person] ?: false,
+                                onValueChange = { checked ->
+
+                                    viewModel.updateExpenseParticipantUiState(
+                                        person,
+                                        checked
+                                    )
+
+                                    participantsError = false
+
                                 }
                             )
                             .padding(vertical = 10.dp),
-
                         verticalAlignment = Alignment.CenterVertically
-
                     ) {
 
                         Checkbox(
-                            checked = selectedPeople[person] ?: false,
+                            checked = uiState.participants[person] ?: false,
                             onCheckedChange = null,
                             colors = CheckboxDefaults.colors(
                                 checkedColor = MaterialTheme.colorScheme.primary
@@ -349,13 +411,15 @@ fun AddExpenseScreen(
                         )
 
                     }
+
                 }
+
             }
 
             Spacer(Modifier.height(20.dp))
 
             OutlinedTextField(
-                value = selectedDate?.toString() ?: "",
+                value = uiState.date?.toString() ?: "",
                 onValueChange = {},
                 readOnly = true,
                 label = {
@@ -363,17 +427,22 @@ fun AddExpenseScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 trailingIcon = {
+
                     IconButton(
                         onClick = {
                             showDatePicker = true
-
                         }
                     ) {
+
                         Icon(
-                            painter = painterResource(R.drawable.ic_calendar),
+                            painter = painterResource(
+                                R.drawable.ic_calendar
+                            ),
                             contentDescription = "Select date"
                         )
+
                     }
+
                 },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -386,9 +455,9 @@ fun AddExpenseScreen(
             Spacer(Modifier.height(20.dp))
 
             OutlinedTextField(
-                value = note,
+                value = uiState.note,
                 onValueChange = {
-                    note = it
+                    viewModel.updateExpenseNoteUiState(it)
                 },
                 label = {
                     Text("Note (Optional)")
@@ -425,14 +494,20 @@ fun AddExpenseScreen(
 
                 onClick = {
 
-                    val amountValue = amount.toBigDecimalOrNull()
+                    val amountValue = uiState.amount.toBigDecimalOrNull()
 
-                    titleError = title.isBlank()
+                    titleError =
+                        uiState.title.isBlank()
+
                     amountError =
-                        amountValue == null || amountValue <= BigDecimal.ZERO
-                    purchaserError = purchaser == null
+                        amountValue == null ||
+                                amountValue <= BigDecimal.ZERO
+
+                    purchaserError =
+                        uiState.purchaser == null
+
                     participantsError =
-                        selectedPeople.none { it.value }
+                        uiState.participants.none { it.value }
 
                     if (
                         titleError ||
@@ -443,21 +518,44 @@ fun AddExpenseScreen(
                         return@Button
                     }
 
+                    val participants = mutableStateMapOf<Person, Boolean>().apply {
+                        putAll(uiState.participants)
+                    }
+
                     viewModel.addExpense(
+
                         groupID = groupID,
-                        title = title,
-                        purchaser = purchaser,
-                        participants = selectedPeople,
-                        amount = amount,
-                        date = selectedDate,
-                        note = note
+
+                        title = uiState.title,
+
+                        purchaser = uiState.purchaser,
+
+                        participants = participants,
+
+                        amount = uiState.amount,
+
+                        date = uiState.date,
+
+                        note = uiState.note
+
                     ) {
-                        navController.navigate(Routes.group(groupID)) {
-                            popUpTo(Routes.group(groupID)) {
+
+                        viewModel.clearAddExpenseUiState()
+
+                        navController.navigate(
+                            Routes.group(groupID)
+                        ) {
+
+                            popUpTo(
+                                Routes.group(groupID)
+                            ) {
                                 inclusive = false
                             }
+
                             launchSingleTop = true
+
                         }
+
                     }
 
                 }
@@ -471,7 +569,9 @@ fun AddExpenseScreen(
 
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(
+                modifier = Modifier.height(20.dp)
+            )
 
         }
 

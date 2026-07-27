@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import androidx.lifecycle.viewModelScope
 import com.radman2222.dong.repository.SettingsRepository
+import com.radman2222.dong.ui.state.AddExpenseUiState
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
@@ -368,5 +369,141 @@ class DongViewModel(
             _whoPaidMostIRT.value = repository.whoPaidMostIRT()
             _mostActiveGroup.value = repository.mostActiveGroup()
         }
+    }
+
+    private val _addExpenseUiState =
+        MutableStateFlow(AddExpenseUiState())
+
+    val addExpenseUiState = _addExpenseUiState.asStateFlow()
+
+    fun updateExpenseTitleUiState(title: String) {
+
+        _addExpenseUiState.value =
+            _addExpenseUiState.value.copy(
+                title = title
+            )
+
+    }
+
+    fun updateExpenseAmountUiState(amount: String) {
+
+        _addExpenseUiState.value =
+            _addExpenseUiState.value.copy(
+                amount = amount
+            )
+
+    }
+
+    fun updateExpensePurchaserUiState(person: Person?) {
+
+        _addExpenseUiState.value =
+            _addExpenseUiState.value.copy(
+                purchaser = person
+            )
+
+    }
+
+    fun updateExpenseParticipantUiState(
+        person: Person,
+        selected: Boolean
+    ) {
+
+        val participants =
+            _addExpenseUiState.value.participants.toMutableMap()
+
+        participants[person] = selected
+
+        _addExpenseUiState.value =
+            _addExpenseUiState.value.copy(
+                participants = participants
+            )
+
+    }
+
+    fun initializeExpenseParticipants(
+        people: Set<Person>
+    ) {
+
+        val currentParticipants =
+            _addExpenseUiState.value.participants.toMutableMap()
+
+        var changed = false
+
+        // Add any newly created people
+        people.forEach { person ->
+
+            if (!currentParticipants.containsKey(person)) {
+
+                currentParticipants[person] = false
+
+                changed = true
+
+            }
+
+        }
+
+        // Remove people that no longer exist (optional but recommended)
+        val iterator = currentParticipants.keys.iterator()
+
+        while (iterator.hasNext()) {
+
+            val person = iterator.next()
+
+            if (person !in people) {
+
+                iterator.remove()
+
+                changed = true
+
+            }
+
+        }
+
+        // Set a default purchaser if necessary
+        var purchaser = _addExpenseUiState.value.purchaser
+
+        if (purchaser == null && people.isNotEmpty()) {
+
+            purchaser = people.first()
+
+            changed = true
+
+        }
+
+        if (changed) {
+
+            _addExpenseUiState.value =
+                _addExpenseUiState.value.copy(
+                    participants = currentParticipants,
+                    purchaser = purchaser
+                )
+
+        }
+
+    }
+
+    fun updateExpenseDateUiState(date: LocalDate?) {
+
+        _addExpenseUiState.value =
+            _addExpenseUiState.value.copy(
+                date = date
+            )
+
+    }
+
+    fun updateExpenseNoteUiState(note: String) {
+
+        _addExpenseUiState.value =
+            _addExpenseUiState.value.copy(
+                note = note
+            )
+
+    }
+
+    fun clearAddExpenseUiState() {
+
+        _addExpenseUiState.value =
+            AddExpenseUiState()
+
     }
 }
