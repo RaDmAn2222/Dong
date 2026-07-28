@@ -58,7 +58,10 @@ fun GroupScreen(
                         onClick = {
 
                             when (selectedTab) {
-                                0, 1 -> navController.navigate(Routes.addExpense(groupID))
+                                0, 1 -> {
+                                    navController.navigate(Routes.addExpense(groupID))
+                                    viewModel.clearAddExpenseUiState()
+                                }
                                 2 -> navController.navigate(Routes.addPerson(groupID))
                             }
                         },
